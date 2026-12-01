@@ -445,10 +445,10 @@ def dentro(lat, lon, pol):
 
 # --------------------------------------------------------------------- salidas
 
-# Paleta de lo caliente (posicion, color BGR): indigo, violeta, magenta, naranja, ambar y un amarillo palido en lo mas
-# caliente. El terreno no la usa: va en una trama de puntos color hueso, para que solo lo que es animal lleve color.
-_PALETA = ((0.00, (96, 22, 52)), (0.22, (200, 48, 112)), (0.42, (170, 56, 216)), (0.62, (58, 108, 255)),
-           (0.84, (70, 184, 255)), (1.00, (176, 234, 255)))
+# Paleta de lo caliente (posicion, color BGR): violeta oscuro, violeta, purpura, magenta, naranja, amarillo y un marfil
+# en lo mas caliente. El terreno no la usa: va en una trama de puntos color hueso, para que solo lo que es animal lleve color.
+_PALETA = ((0.00, (120, 14, 40)), (0.22, (214, 36, 96)), (0.42, (236, 56, 168)), (0.60, (176, 64, 232)),
+           (0.76, (52, 118, 252)), (0.90, (70, 196, 255)), (1.00, (190, 244, 255)))
 _HUESO = np.array((211, 223, 230), np.float32)          # los puntos del terreno y los rotulos (BGR)
 _ROJO = (114, 123, 255)                                 # las aisladas (BGR)
 _FUENTES = {}
@@ -507,7 +507,7 @@ def _escribir(img, textos, grosor=1):
 def falso_color(temp, manchas, titulo, palabra_aislada="AISLADA", ancho_salida=3840):
     """La foto termica lista para mirar, en 4K (ancho_salida pixeles de ancho; el alto sale de la proporcion de la foto).
     El terreno va en una trama fina de puntos color hueso sobre negro (mas grande el punto donde esta mas tibio) y solo
-    las manchas detectadas llevan color, del indigo al ambar, con sus isotermas y un resplandor. Cada mancha lleva un
+    las manchas detectadas llevan color, del violeta al amarillo, con sus isotermas y un resplandor. Cada mancha lleva un
     recuadro fino y una pestana con su numero y su temperatura (rojo las aisladas); a la derecha, la escala.
     Lo tibio que no es animal (charcos, caminos, piedras) se queda en la trama: claro, pero sin color."""
     alto0, ancho0 = temp.shape
@@ -577,7 +577,7 @@ def falso_color(temp, manchas, titulo, palabra_aislada="AISLADA", ancho_salida=3
     lima = max(0.5, 0.42 * z)                                                      # lima los escalones de la ampliacion
     C0 = np.clip(cv2.GaussianBlur(cv2.resize(calor, (ancho, alto), interpolation=cv2.INTER_CUBIC), (0, 0), lima), 0, 1)
     A = np.clip(cv2.GaussianBlur(cv2.resize(alfa, (ancho, alto), interpolation=cv2.INTER_CUBIC), (0, 0), lima), 0, 1)
-    color = cv2.LUT(cv2.merge([np.uint8(C0 ** 1.3 * 255)] * 3), lut).astype(np.float32)     # la curva deja el ambar para lo mas caliente
+    color = cv2.LUT(cv2.merge([np.uint8(np.clip((C0 - 0.28) / 0.64, 0, 1) ** 1.6 * 255)] * 3), lut).astype(np.float32)   # violeta y purpura en el cuerpo, naranja y amarillo en lo mas caliente
     Ci = cv2.GaussianBlur(cv2.resize(cv2.GaussianBlur(calor, (0, 0), ancho0 / 640.0 * 1.5), (ancho, alto), interpolation=cv2.INTER_CUBIC),
                           (0, 0), lima)                                            # mas liso que el color: curvas limpias, sin el grano del sensor
     pend = np.hypot(cv2.Sobel(Ci, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(Ci, cv2.CV_32F, 0, 1, ksize=3)) / 8.0 + 1e-6
